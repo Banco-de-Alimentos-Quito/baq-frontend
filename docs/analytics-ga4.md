@@ -2,6 +2,10 @@
 
 La etiqueta usa `NEXT_PUBLIC_GA_MEASUREMENT_ID` y, si no está definida, `G-XJNTP3SK76` en `src/app/layout.tsx`. La propiedad 495692350 utiliza ese mismo flujo según la confirmación del propietario. Mantener la medición mejorada de vistas de página en cambios de historial de Next.js; no añadir otro `page_view` manual sin desactivarla.
 
+## Ver las rutas de la web
+
+En **Informes → Interacción → Páginas y pantallas**, cambiar la dimensión principal de **Título de página y clase de pantalla** a **Ruta de página y clase de pantalla**. El título anterior agrupaba varias rutas bajo «Banco de Alimentos Quito»; el informe por ruta permite distinguir `/donacion`, `/donacion/mensual`, las opciones de pago y `/thank-you` incluso en datos anteriores a los títulos específicos. Los títulos nuevos solo afectan a vistas recogidas después del despliegue. Para comprobar una navegación en Next.js, verificar en DebugView que cada `page_view` tenga un `page_location` actualizado; si falta, activar en el flujo web la medición mejorada de vistas por cambios en el historial del navegador.
+
 ## Por qué la exploración actual muestra 100 % de abandono
 
 La exploración «BAQ| Embudo de conversión | Mensual» de la captura tiene rango **28–30 de septiembre de 2026** y pasos `first_visit` → `session_start` → `page_view` → `purchase`. Ese período es anterior a la instrumentación nueva. Además, `first_visit`, `session_start` y `page_view` describen tráfico general, no avances de una donación mensual. El embudo está abierto: por eso un paso posterior puede mostrar más usuarios que el primero. El último paso exige un `purchase`, aunque guardar una suscripción o una solicitud bancaria no equivale a confirmar un cargo.
