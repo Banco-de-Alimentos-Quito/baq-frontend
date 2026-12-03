@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Script from "next/script";
 import { Fredoka } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -18,6 +19,14 @@ import {
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://api.baq.ec/api/baq";
+
+const META_PIXEL_ID = "1921665835666756";
+
+declare global {
+  interface Window {
+    fbq?: (...args: any[]) => void;
+  }
+}
 
 const GOAL = 10_000;
 const SUGGESTED_AMOUNTS = [5, 10, 20, 50];
@@ -130,6 +139,23 @@ export default function ChristmasCampaign() {
         const data = await res.json();
         if (!cancelled && data?.paid) {
           clearInterval(intervalId);
+          if (typeof window !== "undefined") {
+            if (window.fbq) {
+              window.fbq("track", "Donate", {
+                value: paymentData.amount,
+                currency: "USD",
+              });
+              window.fbq("track", "Purchase", {
+                value: paymentData.amount,
+                currency: "USD",
+              });
+            }
+            try {
+              sessionStorage.setItem("baq_navidad_paid", "1");
+            } catch {
+              // Ignorar si sessionStorage no está disponible
+            }
+          }
           router.push("/thank-you");
         }
       } catch {
@@ -164,6 +190,13 @@ export default function ChristmasCampaign() {
 
   const startDonation = async () => {
     if (!Number.isFinite(selectedAmount) || selectedAmount < 1) return;
+
+    if (typeof window !== "undefined" && window.fbq) {
+      window.fbq("track", "InitiateCheckout", {
+        value: Number(selectedAmount.toFixed(2)),
+        currency: "USD",
+      });
+    }
 
     setIsGenerating(true);
     setPaymentError(null);
@@ -232,7 +265,33 @@ export default function ChristmasCampaign() {
   );
 
   return (
-    <section id="apoya-la-causa" aria-labelledby="christmas-title" className="bg-[#fffaf5] text-[#003a59]">
+    <>
+      {/* Meta Pixel Code - Exclusivo para la Campaña de Navidad */}
+      <Script id="meta-pixel-navidad" strategy="afterInteractive">
+        {`
+          !function(f,b,e,v,n,t,s)
+          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s)}(window, document,'script',
+          'https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init', '${META_PIXEL_ID}');
+          fbq('track', 'PageView');
+        `}
+      </Script>
+      <noscript>
+        <img
+          height="1"
+          width="1"
+          style={{ display: "none" }}
+          src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+          alt=""
+        />
+      </noscript>
+
+      <section id="apoya-la-causa" aria-labelledby="christmas-title" className="bg-[#fffaf5] text-[#003a59]">
       <div className="relative isolate overflow-hidden bg-[#003a59] text-white">
         <svg
           aria-hidden="true"
@@ -506,5 +565,6 @@ export default function ChristmasCampaign() {
         </p>
       </div>
     </section>
+    </>
   );
 }

@@ -8,6 +8,12 @@ import { useRouter } from "next/navigation";
 import { useFormStore } from "../store/formStore";
 import { trackDonationConfirmationViewed } from "@/lib/donationAnalytics";
 
+declare global {
+  interface Window {
+    fbq?: (...args: any[]) => void;
+  }
+}
+
 export default function ThankYou() {
   const router = useRouter();
 
@@ -62,6 +68,18 @@ export default function ThankYou() {
 
     // Limpiar el estado de procesamiento
     useFormStore.setState({ paymentProcessed: true });
+
+    // Si viene de una donación confirmada de la campaña de Navidad, registrar PageView en /thank-you
+    try {
+      if (sessionStorage.getItem("baq_navidad_paid") === "1") {
+        sessionStorage.removeItem("baq_navidad_paid");
+        if (typeof window !== "undefined" && window.fbq) {
+          window.fbq("track", "PageView");
+        }
+      }
+    } catch {
+      // Ignorar si sessionStorage no está disponible
+    }
 
     return cleanup;
   }, [router]);
