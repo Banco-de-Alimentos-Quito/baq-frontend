@@ -123,7 +123,7 @@ export default function ChristmasCampaign() {
     };
   }, []);
 
-  // Sondeo automático silencioso para redirigir a /thank-you al recibir confirmación del webhook
+  // Sondeo automático silencioso para redirigir a /thank-you-navidad al recibir confirmación del webhook
   useEffect(() => {
     if (!paymentData?.internalTransactionReference) return;
 
@@ -139,24 +139,11 @@ export default function ChristmasCampaign() {
         const data = await res.json();
         if (!cancelled && data?.paid) {
           clearInterval(intervalId);
-          if (typeof window !== "undefined") {
-            if (window.fbq) {
-              window.fbq("track", "Donate", {
-                value: paymentData.amount,
-                currency: "USD",
-              });
-              window.fbq("track", "Purchase", {
-                value: paymentData.amount,
-                currency: "USD",
-              });
-            }
-            try {
-              sessionStorage.setItem("baq_navidad_paid", "1");
-            } catch {
-              // Ignorar si sessionStorage no está disponible
-            }
-          }
-          router.push("/thank-you");
+          router.push(
+            `/thank-you-navidad?monto=${encodeURIComponent(
+              paymentData.amount.toFixed(2)
+            )}`
+          );
         }
       } catch {
         // Silencioso hasta recibir confirmación
@@ -277,7 +264,10 @@ export default function ChristmasCampaign() {
           t.src=v;s=b.getElementsByTagName(e)[0];
           s.parentNode.insertBefore(t,s)}(window, document,'script',
           'https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init', '${META_PIXEL_ID}');
+          if (!window.__baqNavidadPixelInit) {
+            fbq('init', '${META_PIXEL_ID}');
+            window.__baqNavidadPixelInit = true;
+          }
           fbq('track', 'PageView');
         `}
       </Script>

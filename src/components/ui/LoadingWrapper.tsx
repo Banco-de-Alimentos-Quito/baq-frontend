@@ -42,6 +42,7 @@ export default function LoadingWrapper({ children }: LoadingWrapperProps) {
       case '/donacion/qr':
         return 'Generando código QR...';
       case '/thank-you':
+      case '/thank-you-navidad':
         return 'Procesando tu donación...';
       default:
         return 'Cargando...';
