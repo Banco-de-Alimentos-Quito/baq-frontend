@@ -132,4 +132,34 @@ export class MembresiaHuevoZenService {
 
     return (await res.json()) as RegistroMembresiaResponse;
   }
+
+  /**
+   * Registra a un comprador recurrente externo (sin validación de voluntario BAQ).
+   * Envía nombre, cédula, celular y el archivo de comprobante al backend.
+   */
+  public static async registrarCompradorRecurrente(
+    nombre: string,
+    cedula: string,
+    celular: string,
+    file: File
+  ): Promise<RegistroMembresiaResponse> {
+    const formData = new FormData();
+    formData.append('nombre', nombre.trim());
+    formData.append('cedula', cedula.trim());
+    formData.append('celular', celular.trim());
+    formData.append('file', file);
+
+    const endpoint = `${API_BASE_URL}/membresias-huevo-zen/compradores-recurrentes/registro`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Error al registrar el comprobante en el backend');
+    }
+
+    return (await res.json()) as RegistroMembresiaResponse;
+  }
 }
