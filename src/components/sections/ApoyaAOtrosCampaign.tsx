@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Script from "next/script";
 import { Fredoka } from "next/font/google";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -20,14 +19,6 @@ import {
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://api.baq.ec/api/baq";
-
-const META_PIXEL_ID = "1921665835666756";
-
-declare global {
-  interface Window {
-    fbq?: (...args: any[]) => void;
-  }
-}
 
 const GOAL = 10_000;
 const SUGGESTED_AMOUNTS = [5, 10, 20, 50];
@@ -131,7 +122,7 @@ export default function ApoyaAOtrosCampaign() {
     };
   }, []);
 
-  // Sondeo automático silencioso para redirigir a /thank-you-apoya-a-otros al recibir confirmación del webhook
+  // Sondeo automático silencioso para redirigir a /thank-you al recibir confirmación del webhook
   useEffect(() => {
     if (!paymentData?.internalTransactionReference) return;
 
@@ -147,7 +138,7 @@ export default function ApoyaAOtrosCampaign() {
         const data = await res.json();
         if (!cancelled && data?.paid) {
           clearInterval(intervalId);
-          router.push(`/thank-you-apoya-a-otros?monto=${paymentData.amount}`);
+          router.push("/thank-you");
         }
       } catch {
         // Silencioso hasta recibir confirmación
@@ -181,14 +172,6 @@ export default function ApoyaAOtrosCampaign() {
 
   const startDonation = async () => {
     if (!Number.isFinite(selectedAmount) || selectedAmount < 1) return;
-
-    if (typeof window !== "undefined" && typeof window.fbq === "function") {
-      window.fbq("track", "InitiateCheckout", {
-        value: Number(selectedAmount.toFixed(2)),
-        currency: "USD",
-        content_name: "Campaña Apoya a otros BAQ",
-      });
-    }
 
     setIsGenerating(true);
     setPaymentError(null);
@@ -257,35 +240,6 @@ export default function ApoyaAOtrosCampaign() {
   );
 
   return (
-    <>
-      {/* Meta Pixel Code - Campaña Apoya a otros */}
-      <Script id="meta-pixel-apoya-a-otros" strategy="afterInteractive">
-        {`
-          !function(f,b,e,v,n,t,s)
-          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s)}(window, document,'script',
-          'https://connect.facebook.net/en_US/fbevents.js');
-          if (!window.__baqApoyaPixelInit) {
-            fbq('init', '${META_PIXEL_ID}');
-            window.__baqApoyaPixelInit = true;
-          }
-          fbq('track', 'PageView');
-        `}
-      </Script>
-      <noscript>
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
-          alt=""
-        />
-      </noscript>
-
       <section
         id="apoya-a-otros"
         aria-labelledby="apoya-title"
@@ -686,6 +640,5 @@ export default function ApoyaAOtrosCampaign() {
           </p>
         </div>
       </section>
-    </>
   );
 }
